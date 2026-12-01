@@ -6,7 +6,7 @@
 use std::path::Path;
 
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
-use rand::rngs::OsRng;
+use rand::{rand_core::UnwrapErr, rngs::SysRng};
 
 use crate::error::LedgerError;
 
@@ -19,7 +19,7 @@ pub struct ServerKeyPair {
 impl ServerKeyPair {
     /// Generate a new random Ed25519 keypair.
     pub fn generate() -> Self {
-        let signing_key = SigningKey::generate(&mut OsRng);
+        let signing_key = SigningKey::generate(&mut UnwrapErr(SysRng));
         Self { signing_key }
     }
 

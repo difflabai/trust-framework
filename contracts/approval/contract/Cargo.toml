@@ -13,10 +13,10 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 approval-core = { path = "../core", features = ["borsh"] }
 # Use Rust's standard allocator instead of the SDK's unmaintained wee_alloc default.
-near-sdk = { version = "5.29", default-features = false }
+near-sdk = { version = "5.30.2", default-features = false }
 
 [dev-dependencies]
-near-sdk = { version = "5.29", default-features = false, features = ["unit-testing"] }
+near-sdk = { version = "5.30.2", default-features = false, features = ["unit-testing"] }
 
 # `cargo near build reproducible-wasm` builds inside this pinned image, so the
 # wasm's code hash can be reproduced from the source at a given commit.
