@@ -49,6 +49,15 @@ unsafe impl Sync for FfiPlugin {}
 /// Default buffer size for FFI evaluation result JSON (64 KiB).
 const DEFAULT_RESULT_BUF_SIZE: usize = 64 * 1024;
 
+/// libloading's own message is only "dlopen failed" or "dlsym failed". The
+/// system's reason (missing file, wrong architecture, ...) is its source.
+fn with_source(error: &libloading::Error) -> String {
+    match std::error::Error::source(error) {
+        Some(source) => format!("{error}: {source}"),
+        None => error.to_string(),
+    }
+}
+
 impl FfiPlugin {
     /// Loads an FFI plugin from a shared library at the given path.
     ///
@@ -62,14 +71,14 @@ impl FfiPlugin {
     pub unsafe fn load(path: &Path) -> Result<Self, GuardError> {
         let library = unsafe { Library::new(path) }.map_err(|e| GuardError::FfiError {
             name: path.display().to_string(),
-            reason: format!("Failed to load shared library: {e}"),
+            reason: format!("Failed to load shared library: {}", with_source(&e)),
         })?;
 
         // Load and call the name function to get the plugin name.
         let name_fn: Symbol<PluginNameFn> =
             unsafe { library.get(b"guard_plugin_name\0") }.map_err(|e| GuardError::FfiError {
                 name: path.display().to_string(),
-                reason: format!("Missing symbol 'guard_plugin_name': {e}"),
+                reason: format!("Missing symbol 'guard_plugin_name': {}", with_source(&e)),
             })?;
 
         let name_ptr = unsafe { name_fn() };
@@ -93,7 +102,7 @@ impl FfiPlugin {
             unsafe { library.get(b"guard_plugin_evaluate\0") }.map_err(|e| {
                 GuardError::FfiError {
                     name: name.clone(),
-                    reason: format!("Missing symbol 'guard_plugin_evaluate': {e}"),
+                    reason: format!("Missing symbol 'guard_plugin_evaluate': {}", with_source(&e)),
                 }
             })?;
         let evaluate_fn = *evaluate_fn;
@@ -103,7 +112,7 @@ impl FfiPlugin {
             unsafe { library.get(b"guard_plugin_health_check\0") }.map_err(|e| {
                 GuardError::FfiError {
                     name: name.clone(),
-                    reason: format!("Missing symbol 'guard_plugin_health_check': {e}"),
+                    reason: format!("Missing symbol 'guard_plugin_health_check': {}", with_source(&e)),
                 }
             })?;
         let health_check_fn = *health_check_fn;
@@ -216,5 +225,22 @@ impl EvaluatorPlugin for FfiPlugin {
     async fn health_check(&self) -> Result<(), GuardError> {
         // SAFETY: We trust the loaded plugin to implement the C ABI correctly.
         unsafe { self.call_health_check() }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn load_error_keeps_the_system_reason() {
+        let path = Path::new("/nonexistent/guard_plugin_missing.so");
+        // SAFETY: the file does not exist, so no code is loaded.
+        let error = unsafe { FfiPlugin::load(path) }.err().expect("load must fail");
+        let GuardError::FfiError { reason, .. } = error else {
+            panic!("unexpected error: {error}");
+        };
+        // The loader names the file it could not open.
+        assert!(reason.contains("guard_plugin_missing.so"), "{reason}");
     }
 }
