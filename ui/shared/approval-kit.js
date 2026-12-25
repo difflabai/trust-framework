@@ -112,6 +112,13 @@
     return t === "user rejected" || t.indexOf("wallet closed") !== -1 || t.indexOf("user cancelled") !== -1 || t.indexOf("user canceled") !== -1 || t.indexOf("rejected by user") !== -1;
   }
 
+  // Closing the wallet (Escape, or a click outside it) does not undo a
+  // transaction it already sent, so only a refusal means nothing was signed.
+  function cancelText(err) {
+    var closed = errorText(err).toLowerCase().indexOf("wallet closed") !== -1;
+    return closed ? "Wallet closed before it answered. Refresh to see whether the request was decided." : "Nothing was signed.";
+  }
+
   function formatNs(ns) {
     var s = String(ns == null ? "" : ns);
     if (!/^\d+$/.test(s)) return s || "unknown time";
@@ -445,6 +452,7 @@
     rpcError: rpcError,
     errorText: errorText,
     isCancel: isCancel,
+    cancelText: cancelText,
     formatNs: formatNs,
     suspiciousCodePoints: suspiciousCodePoints,
     codePointList: codePointList,

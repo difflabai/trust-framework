@@ -20,17 +20,17 @@ thiserror = "2"
 uuid = { version = "1", features = ["v4"] }
 chrono = { version = "0.4", features = ["serde"] }
 async-trait = "0.1"
-reqwest = { version = "0.12", features = ["json"] }
-libloading = "0.8"
+reqwest = { version = "0.13", features = ["json"] }
+libloading = "0.9"
 axum = { version = "0.8", features = ["ws"] }
 hyper = { version = "1", features = ["full"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 clap = { version = "4", features = ["derive"] }
 tower = "0.5"
-tokio-tungstenite = "0.26"
+tokio-tungstenite = "0.30"
 url = "2"
 http-body-util = "0.1"
 futures-util = "0.3"
-toml = "0.8"
-sha2 = "0.10"
-hmac = "0.12"
+toml = "1"
+sha2 = "0.11"
+hmac = "0.13"

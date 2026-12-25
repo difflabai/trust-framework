@@ -706,7 +706,7 @@
       computeStates();
       await readDecisions();
     } catch (err) {
-      if (K.isCancel(err)) setBanner("Wallet closed. Nothing was signed.", "");
+      if (K.isCancel(err)) setBanner(K.cancelText(err), "");
       else setBanner(K.errorText(err), "bad");
     } finally {
       signing = false;
