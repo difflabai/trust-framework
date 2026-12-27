@@ -77,3 +77,19 @@ It will not add a function-call key on connect, relay a transaction, or
 enable signing when the contract's `code_hash` does not match. It will
 not register keys, revoke them, or file requests. Those stay with the
 owner scripts and the agent.
+
+## Checking a connector update
+
+Run `node --test ui/shared/approval-kit.test.cjs` from the repository root.
+The tests simulate the wallet and RPC in memory. They check both decision
+payloads, the finality read, cancellation messages and conditions that
+must prevent a prompt.
+
+For a live testnet check, use a registered test approver and disposable
+requests. On both this page and [the requirements page](../spec-approvals/README.md),
+confirm the account and expected code hash, approve one request and
+reject another. Check the request ID, action for approval, and zero
+deposit at the wallet prompt. Refresh and confirm each final status.
+Record the page, connector version, wallet, request IDs and results.
+Closing a wallet can hide a submitted transaction. Check the status
+before retrying.

@@ -338,11 +338,11 @@ SANDBOX_DIR=/tmp/sbx2 SANDBOX_RPC_PORT=3040 scripts/near/sandbox.sh start
 ENV_FILE=/tmp/sbx2/.env scripts/near/deploy.sh
 ```
 
-The node is near-sandbox 2.13.4, the version the contract's own sandbox
+The node is near-sandbox 2.14.1, the version the contract's own sandbox
 tests use, downloaded once and checked against a sha256 recorded in
 `sandbox.sh`. Upstream publishes no checksums (the near-sandbox crate
 downloads the tarball unverified); these hashes were recorded from the S3
-tarballs on 2026-10-19 (trust on first use), so they pin the bytes, not
+tarballs on 2026-12-25 (trust on first use), so they pin the bytes, not
 their provenance. To move `SANDBOX_VERSION`, download the new tarball,
 verify it as well as you can, and add its hash to `sandbox.sh` or pass
 `SANDBOX_SHA256`.

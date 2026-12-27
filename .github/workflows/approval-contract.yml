@@ -24,13 +24,13 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  RUST_TOOLCHAIN: "1.97.0"
-  CARGO_NEAR_VERSION: "0.22.0"
+  RUST_TOOLCHAIN: "1.100.1"
+  CARGO_NEAR_VERSION: "0.24.0"
   # sha256 of cargo-near-x86_64-unknown-linux-gnu.tar.gz for that release.
-  CARGO_NEAR_SHA256: "9429064e30a427e96523f539cb255f3688d2345e5000d7d4e4873a8247247d1a"
+  CARGO_NEAR_SHA256: "8bd30cf2fa2ff035351808163ffcd6a918b1c7c790b8aba2b7d4ae590b080cc7"
   # sha256 of cargo-near-aarch64-apple-darwin.tar.gz, for macOS runners
   # in the CI pool.
-  CARGO_NEAR_SHA256_MACOS_ARM64: "55bd219c28c6996512a7c3836519f160b27b73a723f087634bf16f8a0bd48c8a"
+  CARGO_NEAR_SHA256_MACOS_ARM64: "4c7d730bbbc04321d0bbf3086955d97df5fbcb15af99c17fd4c3cdf7c1cf9dd4"
 
 defaults:
   run:

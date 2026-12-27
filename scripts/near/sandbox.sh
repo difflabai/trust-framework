@@ -3,8 +3,8 @@
 #
 # Run a local near-sandbox node, so every script here can be exercised
 # end to end without touching testnet. Uses the near-sandbox version the
-# contract's own sandbox tests use (near-workspaces 0.23.0 -> near-sandbox
-# crate 0.3.16 -> near-sandbox 2.13.4), checked against a sha256 recorded
+# contract's own sandbox tests use (near-workspaces 0.24.2 -> near-sandbox
+# crate 0.4.2 -> near-sandbox 2.14.1), checked against a sha256 recorded
 # here (trust on first use: upstream publishes none, see pinned_sha256).
 #
 #   bin     print a sha256-checked near-sandbox path, and drop any copy the
@@ -29,7 +29,7 @@
 #                          p2p port is SANDBOX_RPC_PORT+21500, so sandboxes
 #                          with different RPC ports and dirs can run side by
 #                          side
-#   SANDBOX_VERSION        near-sandbox version (default 2.13.4)
+#   SANDBOX_VERSION        near-sandbox version (default 2.14.1)
 #   SANDBOX_ARTIFACT_URL   download this tarball instead (requires SANDBOX_SHA256)
 #   NEAR_SANDBOX_BIN_PATH  use this near-sandbox binary instead of downloading
 #   NEAR_SANDBOX_LOG       RUST_LOG filter for the node (default warn,chain=error)
@@ -59,7 +59,7 @@ esac
 shift
 [ $# -eq 0 ] || usage_error "unexpected argument '$1'"
 
-SANDBOX_VERSION=${SANDBOX_VERSION:-2.13.4}
+SANDBOX_VERSION=${SANDBOX_VERSION:-2.14.1}
 SANDBOX_DIR=${SANDBOX_DIR:-$NEAR_SCRIPTS_DIR/.sandbox}
 case $SANDBOX_DIR in /*) ;; *) SANDBOX_DIR="$PWD/$SANDBOX_DIR" ;; esac
 PORT_FILE="$SANDBOX_DIR/rpc_port"
@@ -79,17 +79,17 @@ PID_FILE="$SANDBOX_DIR/sandbox.pid"
 LOG_FILE="$SANDBOX_DIR/sandbox.log"
 ENV_OUT="$SANDBOX_DIR/.env"
 
-# sha256 of near-sandbox.tar.gz for 2.13.4, per platform. Upstream publishes
+# sha256 of near-sandbox.tar.gz for 2.14.1, per platform. Upstream publishes
 # no checksums (the near-sandbox crate downloads the tarball unverified);
-# these were recorded from the S3 tarballs on 2026-10-19 (trust on first
+# these were recorded from the S3 tarballs on 2026-12-25 (trust on first
 # use). They pin the bytes, not their provenance. To move SANDBOX_VERSION,
 # download the new tarball, verify it as well as you can, and add its hash
 # here or pass SANDBOX_SHA256.
 pinned_sha256() {
   case "$SANDBOX_VERSION:$1" in
-    2.13.4:Darwin-arm64) echo 158cedb02e5a83d51b47c16e13cd04a84abf493f1f38688ee257cb0263450631 ;;
-    2.13.4:Linux-x86_64) echo 5690a4635172263cf026683f75965cac09dd916912584f12709974fed620163f ;;
-    2.13.4:Linux-aarch64) echo edd77d6d28b960852243fc6f45656c97a7976fc2b3cfe53cda89324a6804bd30 ;;
+    2.14.1:Darwin-arm64) echo 97b9751bf1b3ed22d64c5308040213622e699a5753cc4d4cb8dca5bdb4fbaef8 ;;
+    2.14.1:Linux-x86_64) echo 975647b7226e19a9a225c7e6252724260594d1637980fea757f8b583080466ff ;;
+    2.14.1:Linux-aarch64) echo 89f65e26a7c344ddfcafb239bc844810610934a305fe0bdecec76229ef09f85a ;;
     *) echo "" ;;
   esac
 }
@@ -288,7 +288,7 @@ cmd_reset() {
   ok "sandbox state removed (binary cache kept in $SANDBOX_DIR/bin)"
 }
 
-# near-sandbox 0.3.16 reuses a downloaded binary and does not hash it.
+# near-sandbox 0.4.2 reuses a downloaded binary and does not hash it.
 # ~/.near is the global_install cache. OUT_DIR/.near is the default. A binary
 # fetched while the compromised eMudhra intermediates were still trusted must
 # not survive the rustls-webpki bump. The stamp is the distrust generation:
