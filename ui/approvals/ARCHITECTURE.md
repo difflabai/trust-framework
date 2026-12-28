@@ -13,7 +13,7 @@ and the base styles in `../shared/base.css`. Both are shared with
 `../spec-approvals/` and `../spec-approvals-full/`. No build, no framework, no backend. Views
 are `fetch` calls to a NEAR JSON-RPC at `finality: final`. Signing uses
 [NEAR Connect](https://docs.near.org/tools/near-connect)
-(`@hot-labs/near-connect` 0.11.4), loaded from a pinned URL with
+(`@hot-labs/near-connect` 0.12.0), loaded from a pinned URL with
 subresource integrity. The wallet signs from the approver account to the
 contract account, so predecessor and signer are the same account.
 
@@ -84,7 +84,7 @@ full-access key is named as such. The owner registers it with
 the key the wallet connected, not a different one.
 
 The connector script is pinned to commit
-`de0f08af1e07c19fe5f80070383231d16ef924f6` with `integrity`. If the bytes
+`5385297f1ebd21af648c99fa347eac28ba55d462` with `integrity`. If the bytes
 differ, the script does not run and signing is unavailable. Reads still
 work. Wallet executor scripts are loaded by the connector from each
 wallet's URL. The wallet prompt is the check on the signed arguments.

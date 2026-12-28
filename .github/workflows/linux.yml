@@ -1,0 +1,55 @@
+name: linux
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "adjudicator/**"
+      - "guards/**"
+      - "ledger/**"
+      - ".github/workflows/linux.yml"
+  pull_request:
+    paths:
+      - "adjudicator/**"
+      - "guards/**"
+      - "ledger/**"
+      - ".github/workflows/linux.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Rust workspaces and HTTPS proxy
+    # reqwest uses the platform trust store. Exercise Linux even when the
+    # approval-contract runner pool is on macOS.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.100.1"
+      - run: cargo test --locked --manifest-path adjudicator/Cargo.toml
+      - run: cargo test --locked --manifest-path ledger/Cargo.toml
+      - run: cargo test --locked --workspace --manifest-path guards/Cargo.toml
+      - run: cargo build --locked --manifest-path guards/Cargo.toml -p trust-proxy -p trust-server
+      - name: Read the public crates.io index through trust-proxy
+        shell: bash
+        run: |
+          "$CARGO_TARGET_DIR/debug/trust-proxy" generic \
+            --listen 127.0.0.1:18080 --upstream https://index.crates.io &
+          proxy_pid=$!
+          trap 'kill "$proxy_pid" 2>/dev/null || true' EXIT
+          # The proxy handles TLS. Check the actual index config so a
+          # successful HTTP response with an empty JSON body still fails.
+          curl --fail-with-body --silent --show-error --noproxy '*' \
+            --retry 3 --retry-connrefused --max-time 15 \
+            http://127.0.0.1:18080/config.json -o "$RUNNER_TEMP/index.json"
+          kill -0 "$proxy_pid"
+          jq -e '.api == "https://crates.io" and (.dl | startswith("https://static.crates.io/"))' \
+            "$RUNNER_TEMP/index.json"
